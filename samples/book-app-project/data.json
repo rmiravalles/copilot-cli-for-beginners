@@ -28,5 +28,11 @@
     "author": "",
     "year": 0,
     "read": false
+  },
+  {
+    "title": "Neuromancer",
+    "author": "William Gibson",
+    "year": 1984,
+    "read": false
   }
 ]

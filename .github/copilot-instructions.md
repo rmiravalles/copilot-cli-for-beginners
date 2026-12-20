@@ -6,6 +6,13 @@ These instructions guide GitHub Copilot when working in this repository.
 
 This is a **beginner-friendly educational course** teaching GitHub Copilot CLI. The repo contains Markdown chapters (00–07), Python/C#/JavaScript sample apps, and supporting assets (images, demo GIFs, glossary). It is **not** a software product — it is technical courseware.
 
+## Architecture
+
+- The course is organized as chapters `00-quick-start/` through `07-putting-it-together/`. Chapter READMEs teach concepts through runnable examples, with supporting images and recorded demos under each chapter's `assets/`.
+- The Python app in `samples/book-app-project/` is the primary example used across chapters. Its CLI and prompts are in `book_app.py`; `books.py` holds the `Book` model and `BookCollection` data operations, which persist to `data.json`.
+- `samples/book-app-project-js/` and `samples/book-app-project-cs/` provide JavaScript and C# versions of the book app. Keep language-specific test and run commands aligned with each sample's README.
+- Demo recordings are configured in `.github/scripts/demos.json`; scripts under `.github/scripts/` generate `.tape` files, record GIFs, and verify the outputs.
+
 ## Writing Conventions
 
 - **Audience**: Beginners with no AI/ML experience. Explain every technical term on first use.
@@ -31,6 +38,40 @@ These patterns were mined from actual PR review feedback and represent recurring
 - **Test framework**: pytest — test files go in `samples/book-app-project/tests/` and follow `test_*.py` naming.
 - **Python version**: 3.10+ (per `samples/book-app-project/pyproject.toml`).
 - **Intentional bugs**: Files in `samples/book-app-buggy/` and `samples/buggy-code/` contain **deliberate bugs** for exercises. Never fix them.
+- **Python standards**: Follow `.github/instructions/python-standards.instructions.md`; it applies to Python files and defines typing, validation, and pytest conventions.
+- **Test data isolation**: Python tests redirect `books.DATA_FILE` to a temporary file using pytest's `tmp_path` and `monkeypatch`. Keep tests from writing to the checked-in sample `data.json`.
+
+## Build, Test, and Lint Commands
+
+Run repository commands from the repository root unless noted:
+
+```bash
+# Generate course demo tapes and GIFs, then verify the GIFs
+npm install && npm run release
+
+# Generate chapter headers (the CI release script)
+npm run release:ci
+
+# Run the primary Python sample's full test suite
+python -m pytest samples/book-app-project/tests/
+
+# Run one Python test
+python -m pytest samples/book-app-project/tests/test_books.py::test_add_book -q
+
+# Run the JavaScript sample's full test suite
+npm --prefix samples/book-app-project-js test
+
+# Run one JavaScript test
+node --test --test-name-pattern="should mark a book as read" samples/book-app-project-js/tests/test_books.js
+
+# Run the C# sample's full test suite
+dotnet test samples/book-app-project-cs/Tests/BookApp.Tests.csproj
+
+# Run one C# test
+dotnet test samples/book-app-project-cs/Tests/BookApp.Tests.csproj --filter "FullyQualifiedName~MarkAsRead_ShouldSetReadTrue"
+```
+
+The demo release pipeline requires VHS, ffmpeg, tesseract, gifsicle, and an authenticated Copilot CLI. No repository-level lint command is configured.
 
 ## Chapter Structure
 
@@ -68,3 +109,5 @@ Do not deviate from this structure when editing or adding chapter content.
 | Devcontainer updated | `.devcontainer/devcontainer.json`, Chapter 00 (setup instructions) |
 | Image or banner changed | `assets/` directory, any README referencing the image |
 | Copilot CLI version requirements change | Chapter 00, Chapter 01, `.devcontainer/devcontainer.json` |
+
+The root `README.md` notes that existing sample code produces outputs used by course material. Before changing sample behavior, check the chapters and demo assets that depend on those outputs; the project's contribution guidance may not accept changes that alter existing sample code.

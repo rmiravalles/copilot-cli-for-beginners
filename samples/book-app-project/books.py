@@ -1,8 +1,24 @@
 import json
+from datetime import date
 from dataclasses import dataclass, asdict
 from typing import List, Optional
 
 DATA_FILE = "data.json"
+
+
+def validate_publication_year(year: object) -> int:
+    """Return a valid publication year or raise a clear validation error."""
+    current_year = date.today().year
+
+    if isinstance(year, bool) or not isinstance(year, int):
+        raise ValueError("Publication year must be a whole number.")
+
+    if not 1 <= year <= current_year:
+        raise ValueError(
+            f"Publication year must be between 1 and {current_year}."
+        )
+
+    return year
 
 
 @dataclass
@@ -14,11 +30,11 @@ class Book:
 
 
 class BookCollection:
-    def __init__(self):
+    def __init__(self) -> None:
         self.books: List[Book] = []
         self.load_books()
 
-    def load_books(self):
+    def load_books(self) -> None:
         """Load books from the JSON file if it exists."""
         try:
             with open(DATA_FILE, "r") as f:
@@ -30,13 +46,14 @@ class BookCollection:
             print("Warning: data.json is corrupted. Starting with empty collection.")
             self.books = []
 
-    def save_books(self):
+    def save_books(self) -> None:
         """Save the current book collection to JSON."""
         with open(DATA_FILE, "w") as f:
             json.dump([asdict(b) for b in self.books], f, indent=2)
 
-    def add_book(self, title: str, author: str, year: int) -> Book:
-        book = Book(title=title, author=author, year=year)
+    def add_book(self, title: str, author: str, year: object) -> Book:
+        validated_year = validate_publication_year(year)
+        book = Book(title=title, author=author, year=validated_year)
         self.books.append(book)
         self.save_books()
         return book
